@@ -43,18 +43,23 @@ class Menu:
             # Opção para listar os produtos da lista
             elif self.opt == 4:
                 self.produto.lista_produtos()
-                
+
+                # Se o estoque estiver vazio não tem detalhes para exibir
+                if not self.produto.estoque:
+                    continue
+
                 resposta = ""
-                
+
                 while True:
                     resposta = self.tipos.ler_texto(f'Deseja exibir todos os produtos com seus detalhes? S/N: ').strip().lower()
-                    
+
                     if resposta == 's':
                         self.produto.visualizar_produtos()
+                        break
                     elif resposta == 'n':
                         break
                     else:
-                        print(f'Repostas não correspondente, tente novamente!')
+                        print(f'Resposta não correspondente, tente novamente!')
                 print(f'Fim da lista de produto(s)!')
                         
             elif self.opt == 0:

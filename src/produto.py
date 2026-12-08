@@ -40,12 +40,9 @@ class GerenciarProdutos:
         
         while True:
             
-            resposta = self.tipos.ler_texto('\nDeseja cadastrar esse produto? [S/N]: ').upper().strip()[0]
-            if not resposta:
-                print(f'Por favor, digite uma resposta [S/N].')
-                continue
-            
-            resp = resposta[0] 
+            resposta = self.tipos.ler_texto(f'\nDeseja cadastrar esse produto? [S/N]: ').upper().strip()
+
+            resp = resposta[0]
             
             if resp == 'S':
                 produto = Produto(nome, descricao, quantidade, preco_compra, preco_venda)
@@ -61,21 +58,38 @@ class GerenciarProdutos:
                 print(f'Escolha apenas Sim[S] ou Não [N].\n')
 
     def visualizar_produtos(self):
-        
+
+        if not self.estoque:
+            print(f'O estoque está vazio. Sem itens para visualizar.')
+            return
+
         painel = Panel("Produtos Cadastrados",title="TABELA DE VISUALIZAÇÃO DE PRODUTOS", style="magenta", width=50)
         print(painel)
-            
+
         for i, produto in enumerate(self.estoque, start=1):
-                
-            conteudo_produto  = f'nome: {produto.nome}\n'          
+
+            conteudo_produto  = f'nome: {produto.nome}\n'
             conteudo_produto += f'descrição: {produto.descricao}\n'
             conteudo_produto += f'quantidade: {produto.quantidade}\n'
             conteudo_produto += f'Preço de compra: R$ {produto.preco_compra:.2f}\n'
             conteudo_produto += f'Preço de Venda: R$ {produto.preco_venda:.2f}\n'
-                
-        painel_conteudo_produto = Panel(conteudo_produto, title = f"{i}", width=50)
 
-        self.console.print(painel_conteudo_produto)
+            painel_conteudo_produto = Panel(conteudo_produto, title = f"{i}", width=50)
+
+            self.console.print(painel_conteudo_produto)
+
+    def escolher_produto(self, mensagem) -> int:
+
+        # Pede o número do produto até ser um que exista na lista
+        # Retorna o ÍNDICE do produto (número informado - 1)
+        while True:
+            item = self.tipos.ler_inteiro(mensagem)
+
+            if 1 <= item <= len(self.estoque):
+                return item - 1
+
+            else:
+                print(f'Produto não encontrado. Escolha um número entre 1 e {len(self.estoque)}.')
             
     def lista_produtos(self):
         
@@ -132,8 +146,7 @@ class GerenciarProdutos:
                         
                     else:
                         self.lista_produtos()
-                        item = int(input(f'Qual produto deseja remover do estoque?: '))
-                        item -= 1
+                        item = self.escolher_produto(f'Qual produto deseja remover do estoque?: ')
                         removido = self.estoque.pop(item)
                         print(f'{removido.nome} removido com sucesso!')
                         removido = ""
@@ -148,8 +161,8 @@ class GerenciarProdutos:
                             break
                     
                         else:
-                            resposta = self.tipos.ler_texto(f'TEM CERTEZA DE QUE DESEJA APAGAR TODO O ESTOQUE?: ').upper().strip()
-                    
+                            resposta = self.tipos.ler_texto(f'TEM CERTEZA DE QUE DESEJA APAGAR TODO O ESTOQUE? [S/N]: ').upper().strip()
+
                             if resposta == 'S':
                                 print(f'Limpando estoque...')
                                 self.estoque.clear()
@@ -158,13 +171,17 @@ class GerenciarProdutos:
 
                             elif resposta == 'N':
                                 print(f'Retornando para menu de exclusão.')
+                                break
 
                             else:
                                 print(f'Escolha apenas S ou N.')
-                        
+
                 elif opt == 0:
                     print(f'Cancelando exclusão de produtos...')
-                    break 
+                    break
+
+                else:
+                    print(f'Não tem essa opção, escolha outra!')
                 
     def alterar_produto(self):
              
@@ -177,8 +194,7 @@ class GerenciarProdutos:
             for indice, produto in enumerate(self.estoque):
                 print(f'{indice + 1}: -> {produto.nome}')
                 
-            opt = self.tipos.ler_inteiro(f'Qual produto deseja alterar os dados?: ')
-            opt -= 1
+            opt = self.escolher_produto(f'Qual produto deseja alterar os dados?: ')
             produto = self.estoque[opt]
             
             produto.nome = self.tipos.ler_texto(f'Nome do produto: ')
